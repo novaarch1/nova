@@ -1,0 +1,17 @@
+{{ define "main" }}
+<section style="padding: 140px 0 80px;">
+  <div class="container" style="max-width: 800px;">
+    <h1 style="font-size: clamp(1.75rem,4vw,2.5rem); margin-bottom: 40px;">{{ .Title }}</h1>
+    <ul style="list-style:none; display:flex; flex-direction:column; gap:8px;">
+      {{ range .Pages }}
+      <li>
+        <a href="{{ .Permalink }}" style="display:flex;align-items:center;gap:16px;padding:16px 20px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);color:var(--text-primary);text-decoration:none;transition:border-color .15s;">
+          <span>{{ .Title }}</span>
+          <time style="margin-left:auto;font-size:.8rem;color:var(--text-muted);" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2006" }}</time>
+        </a>
+      </li>
+      {{ end }}
+    </ul>
+  </div>
+</section>
+{{ end }}

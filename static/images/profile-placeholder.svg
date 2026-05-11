@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#1a1a30"/>
+      <stop offset="100%" stop-color="#0d0d1a"/>
+    </radialGradient>
+    <radialGradient id="glowGrad" cx="50%" cy="40%" r="50%">
+      <stop offset="0%" stop-color="#64FFDA" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#64FFDA" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="circle">
+      <circle cx="160" cy="160" r="160"/>
+    </clipPath>
+  </defs>
+
+  <!-- Background -->
+  <circle cx="160" cy="160" r="160" fill="url(#bgGrad)"/>
+  <circle cx="160" cy="160" r="160" fill="url(#glowGrad)"/>
+
+  <!-- Subtle grid -->
+  <g opacity="0.06" clip-path="url(#circle)">
+    <line x1="80"  y1="0"   x2="80"  y2="320" stroke="#64FFDA" stroke-width="1"/>
+    <line x1="160" y1="0"   x2="160" y2="320" stroke="#64FFDA" stroke-width="1"/>
+    <line x1="240" y1="0"   x2="240" y2="320" stroke="#64FFDA" stroke-width="1"/>
+    <line x1="0"   y1="80"  x2="320" y2="80"  stroke="#64FFDA" stroke-width="1"/>
+    <line x1="0"   y1="160" x2="320" y2="160" stroke="#64FFDA" stroke-width="1"/>
+    <line x1="0"   y1="240" x2="320" y2="240" stroke="#64FFDA" stroke-width="1"/>
+  </g>
+
+  <!-- Avatar body silhouette -->
+  <!-- Head -->
+  <circle cx="160" cy="116" r="48" fill="#2a2a45"/>
+  <!-- Shoulders/body -->
+  <ellipse cx="160" cy="270" rx="88" ry="60" fill="#2a2a45"/>
+
+  <!-- Accent ring around head -->
+  <circle cx="160" cy="116" r="52" fill="none" stroke="#64FFDA" stroke-width="1.5" stroke-opacity="0.3"/>
+
+  <!-- Initials -->
+  <text
+    x="160"
+    y="128"
+    text-anchor="middle"
+    dominant-baseline="middle"
+    font-family="Space Grotesk, Inter, sans-serif"
+    font-size="40"
+    font-weight="700"
+    letter-spacing="-1"
+    fill="#64FFDA"
+    fill-opacity="0.9"
+  >RS</text>
+
+  <!-- Bottom accent line -->
+  <line x1="120" y1="310" x2="200" y2="310" stroke="#64FFDA" stroke-width="1.5" stroke-opacity="0.4" stroke-linecap="round"/>
+</svg>

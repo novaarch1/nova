@@ -1,0 +1,28 @@
+{{ define "main" }}
+<article class="single-post" style="padding: 140px 0 80px;">
+  <div class="container" style="max-width: 720px;">
+    <header class="post-header" style="margin-bottom: 48px;">
+      <a href="/" style="display:inline-flex;align-items:center;gap:6px;font-size:.85rem;color:var(--text-secondary);margin-bottom:32px;transition:color .15s;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Back home
+      </a>
+      {{ with .Params.tags }}
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;">
+        {{ range . }}
+        <span style="font-family:var(--font-mono);font-size:.7rem;padding:3px 10px;background:var(--accent-dim);border-radius:4px;color:var(--accent);">{{ . }}</span>
+        {{ end }}
+      </div>
+      {{ end }}
+      <h1 style="font-size:clamp(1.75rem,4vw,2.75rem);font-weight:700;letter-spacing:-.03em;margin-bottom:16px;">{{ .Title }}</h1>
+      <div style="display:flex;align-items:center;gap:16px;font-size:.82rem;color:var(--text-muted);">
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time>
+        {{ with .ReadingTime }}<span>·</span><span>{{ . }} min read</span>{{ end }}
+      </div>
+    </header>
+
+    <div class="post-content" style="color:var(--text-secondary);line-height:1.85;font-size:1.05rem;">
+      {{ .Content }}
+    </div>
+  </div>
+</article>
+{{ end }}

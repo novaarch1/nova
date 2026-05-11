@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Offline — Ruchika Singh</title>
+  <style>
+    :root { --bg: #0A0A0F; --text: #e8e8f0; --accent: #64FFDA; --muted: #55556a; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', Inter, system-ui, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100svh;
+      padding: 20px;
+      text-align: center;
+    }
+    .wrap { max-width: 400px; }
+    .icon { font-size: 4rem; margin-bottom: 24px; }
+    h1 { font-size: 1.5rem; margin-bottom: 12px; }
+    p { color: var(--muted); font-size: 0.9rem; line-height: 1.7; margin-bottom: 32px; }
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      background: var(--accent);
+      color: var(--bg);
+      font-weight: 600;
+      font-size: 0.9rem;
+      border-radius: 8px;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="icon">📡</div>
+    <h1>You're offline</h1>
+    <p>It looks like you lost your internet connection. Check your connection and try again.</p>
+    <a href="/" onclick="location.reload(); return false;">Try again</a>
+  </div>
+</body>
+</html>
