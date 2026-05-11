@@ -5,7 +5,7 @@ theme = "nova"
 
 [params]
   name = "Ruchika Singh"
-  role = "Software Development Engineer II"
+  role = "Software Development Engineer I"
   tagline = "Backend Engineer · Building scalable systems at Swiggy"
   location = "Bengaluru, India"
   email = "ruchika@example.com"
