@@ -12,7 +12,7 @@ theme = "nova"
   github = "https://github.com/novaarch1"
   linkedin = "https://linkedin.com/in/ruchika-singh"
   leetcode = "https://leetcode.com/u/ruchika_singh_/"
-  profileImage = "/images/profile-placeholder.svg"
+  profileImage = "/images/nova.webp"
   description = "Backend Engineer with 3+ years of experience building distributed systems and scalable microservices. Currently at Swiggy, focused on supply chain and fulfillment infrastructure."
 
 [markup]
