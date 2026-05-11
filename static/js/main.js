@@ -236,24 +236,81 @@
   });
 })();
 
-/* ---------- Contact form ---------- */
-(function initContactForm() {
-  const form    = document.getElementById('contact-form');
-  const success = document.getElementById('form-success');
-  const reset   = document.getElementById('form-reset');
-  const submit  = document.getElementById('form-submit');
-  if (!form) return;
+/* ---------- Contact modal + form ---------- */
+(function initContactModal() {
+  const openBtn  = document.getElementById('contact-open-btn');
+  const modal    = document.getElementById('contact-modal');
+  const closeBtn = document.getElementById('modal-close');
+  const form     = document.getElementById('contact-form');
+  const success  = document.getElementById('form-success');
+  const reset    = document.getElementById('form-reset');
+  const submit   = document.getElementById('form-submit');
+  if (!modal || !form) return;
 
+  // ── Focus trap helpers ──────────────────────────────
+  const FOCUSABLE = 'a[href],button:not([disabled]),input,textarea,[tabindex]:not([tabindex="-1"])';
+
+  function getFocusable() {
+    return Array.from(modal.querySelectorAll(FOCUSABLE)).filter(
+      el => !el.closest('[aria-hidden="true"]') && el.offsetParent !== null
+    );
+  }
+
+  function trapFocus(e) {
+    const focusable = getFocusable();
+    const first = focusable[0];
+    const last  = focusable[focusable.length - 1];
+    if (e.key !== 'Tab') return;
+    if (e.shiftKey) {
+      if (document.activeElement === first) { e.preventDefault(); last.focus(); }
+    } else {
+      if (document.activeElement === last)  { e.preventDefault(); first.focus(); }
+    }
+  }
+
+  // ── Open ────────────────────────────────────────────
+  function openModal() {
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    // Trigger animation on next frame
+    requestAnimationFrame(() => modal.classList.add('open'));
+    // Focus first input
+    setTimeout(() => {
+      const first = getFocusable()[0];
+      first && first.focus();
+    }, 80);
+    modal.addEventListener('keydown', trapFocus);
+  }
+
+  // ── Close ───────────────────────────────────────────
+  function closeModal() {
+    modal.classList.remove('open');
+    document.body.style.overflow = '';
+    modal.removeEventListener('keydown', trapFocus);
+    // Wait for fade-out before hiding
+    setTimeout(() => { modal.hidden = true; }, 320);
+    openBtn && openBtn.focus();
+  }
+
+  openBtn  && openBtn.addEventListener('click', openModal);
+  closeBtn && closeBtn.addEventListener('click', closeModal);
+
+  // Close on backdrop click (outside card)
+  modal.addEventListener('click', e => {
+    if (e.target === modal) closeModal();
+  });
+
+  // ── Validation ──────────────────────────────────────
   function validate() {
     let valid = true;
 
-    const emailInput = form.querySelector('#sender-email');
+    const emailInput = document.getElementById('sender-email');
     const emailError = document.getElementById('email-error');
     const emailVal   = emailInput.value.trim();
     const emailOk    = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal);
 
     if (!emailOk) {
-      emailError.textContent = emailVal ? 'Please enter a valid email address.' : 'Email is required.';
+      emailError.textContent = emailVal ? 'Please enter a valid email.' : 'Email is required.';
       emailInput.classList.add('invalid');
       valid = false;
     } else {
@@ -261,7 +318,7 @@
       emailInput.classList.remove('invalid');
     }
 
-    const msgInput = form.querySelector('#sender-message');
+    const msgInput = document.getElementById('sender-message');
     const msgError = document.getElementById('message-error');
     const msgVal   = msgInput.value.trim();
 
@@ -270,7 +327,7 @@
       msgInput.classList.add('invalid');
       valid = false;
     } else if (msgVal.length < 10) {
-      msgError.textContent = 'Message is too short.';
+      msgError.textContent = 'Message is a bit short.';
       msgInput.classList.add('invalid');
       valid = false;
     } else {
@@ -281,7 +338,7 @@
     return valid;
   }
 
-  // Live validation on blur
+  // Live re-validation once a field has been touched
   form.querySelectorAll('.form-input').forEach(input => {
     input.addEventListener('blur', validate);
     input.addEventListener('input', () => {
@@ -289,39 +346,36 @@
     });
   });
 
+  // ── Submit ──────────────────────────────────────────
   form.addEventListener('submit', async e => {
     e.preventDefault();
     if (!validate()) return;
 
-    // Submitting state
     submit.disabled = true;
     submit.classList.add('submitting');
 
     try {
-      const data = new FormData(form);
-
       const res = await fetch('/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams(data).toString(),
+        body: new URLSearchParams(new FormData(form)).toString(),
       });
 
       if (res.ok) {
         form.hidden = true;
         success.hidden = false;
       } else {
-        throw new Error('Server error ' + res.status);
+        throw new Error('HTTP ' + res.status);
       }
-    } catch (err) {
-      // Fallback: show a generic error in the email field area
-      const emailError = document.getElementById('email-error');
-      emailError.textContent = 'Something went wrong. Please try again or email directly.';
+    } catch {
+      document.getElementById('email-error').textContent =
+        'Something went wrong — please email me directly.';
       submit.disabled = false;
       submit.classList.remove('submitting');
     }
   });
 
-  // Reset back to the form
+  // ── Reset ───────────────────────────────────────────
   reset && reset.addEventListener('click', () => {
     form.reset();
     form.querySelectorAll('.form-input').forEach(i => i.classList.remove('invalid'));
@@ -333,16 +387,27 @@
   });
 })();
 
-/* ---------- Keyboard nav for mobile menu ---------- */
+/* ---------- Keyboard: Escape closes modal or mobile nav ---------- */
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') {
-    const links = document.getElementById('nav-links');
-    const toggle = document.getElementById('nav-toggle');
-    if (links && links.classList.contains('open')) {
-      links.classList.remove('open');
-      toggle && toggle.setAttribute('aria-expanded', 'false');
-      document.body.style.overflow = '';
-      toggle && toggle.focus();
-    }
+  if (e.key !== 'Escape') return;
+
+  // Close modal first if open
+  const modal = document.getElementById('contact-modal');
+  if (modal && modal.classList.contains('open')) {
+    modal.classList.remove('open');
+    document.body.style.overflow = '';
+    setTimeout(() => { modal.hidden = true; }, 320);
+    document.getElementById('contact-open-btn')?.focus();
+    return;
+  }
+
+  // Otherwise close mobile nav
+  const links = document.getElementById('nav-links');
+  const toggle = document.getElementById('nav-toggle');
+  if (links && links.classList.contains('open')) {
+    links.classList.remove('open');
+    toggle && toggle.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+    toggle && toggle.focus();
   }
 });
