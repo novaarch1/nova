@@ -236,6 +236,103 @@
   });
 })();
 
+/* ---------- Contact form ---------- */
+(function initContactForm() {
+  const form    = document.getElementById('contact-form');
+  const success = document.getElementById('form-success');
+  const reset   = document.getElementById('form-reset');
+  const submit  = document.getElementById('form-submit');
+  if (!form) return;
+
+  function validate() {
+    let valid = true;
+
+    const emailInput = form.querySelector('#sender-email');
+    const emailError = document.getElementById('email-error');
+    const emailVal   = emailInput.value.trim();
+    const emailOk    = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal);
+
+    if (!emailOk) {
+      emailError.textContent = emailVal ? 'Please enter a valid email address.' : 'Email is required.';
+      emailInput.classList.add('invalid');
+      valid = false;
+    } else {
+      emailError.textContent = '';
+      emailInput.classList.remove('invalid');
+    }
+
+    const msgInput = form.querySelector('#sender-message');
+    const msgError = document.getElementById('message-error');
+    const msgVal   = msgInput.value.trim();
+
+    if (!msgVal) {
+      msgError.textContent = 'Message is required.';
+      msgInput.classList.add('invalid');
+      valid = false;
+    } else if (msgVal.length < 10) {
+      msgError.textContent = 'Message is too short.';
+      msgInput.classList.add('invalid');
+      valid = false;
+    } else {
+      msgError.textContent = '';
+      msgInput.classList.remove('invalid');
+    }
+
+    return valid;
+  }
+
+  // Live validation on blur
+  form.querySelectorAll('.form-input').forEach(input => {
+    input.addEventListener('blur', validate);
+    input.addEventListener('input', () => {
+      if (input.classList.contains('invalid')) validate();
+    });
+  });
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!validate()) return;
+
+    // Submitting state
+    submit.disabled = true;
+    submit.classList.add('submitting');
+
+    try {
+      const data = new FormData(form);
+
+      const res = await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams(data).toString(),
+      });
+
+      if (res.ok) {
+        form.hidden = true;
+        success.hidden = false;
+      } else {
+        throw new Error('Server error ' + res.status);
+      }
+    } catch (err) {
+      // Fallback: show a generic error in the email field area
+      const emailError = document.getElementById('email-error');
+      emailError.textContent = 'Something went wrong. Please try again or email directly.';
+      submit.disabled = false;
+      submit.classList.remove('submitting');
+    }
+  });
+
+  // Reset back to the form
+  reset && reset.addEventListener('click', () => {
+    form.reset();
+    form.querySelectorAll('.form-input').forEach(i => i.classList.remove('invalid'));
+    form.querySelectorAll('.form-error').forEach(e => (e.textContent = ''));
+    submit.disabled = false;
+    submit.classList.remove('submitting');
+    form.hidden = false;
+    success.hidden = true;
+  });
+})();
+
 /* ---------- Keyboard nav for mobile menu ---------- */
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
