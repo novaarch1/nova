@@ -1,4 +1,12 @@
 <!DOCTYPE html>
+<!-- Theme is applied before CSS loads to prevent flash of wrong theme -->
+<script>
+  (function() {
+    var saved = localStorage.getItem('theme');
+    var preferred = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', saved || preferred);
+  })();
+</script>
 <html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />

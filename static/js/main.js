@@ -4,6 +4,45 @@
 
 'use strict';
 
+/* ---------- Theme toggle ---------- */
+(function initTheme() {
+  const btn = document.getElementById('theme-toggle');
+  if (!btn) return;
+
+  const root = document.documentElement;
+
+  function getTheme() {
+    return root.getAttribute('data-theme') || 'dark';
+  }
+
+  function setTheme(theme) {
+    root.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+    btn.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+  }
+
+  // Set correct aria-label on load
+  btn.setAttribute('aria-label', getTheme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+
+  btn.addEventListener('click', () => {
+    const next = getTheme() === 'dark' ? 'light' : 'dark';
+
+    // Animate the icon swap with a quick flip
+    btn.style.transform = 'rotate(180deg) scale(0.8)';
+    setTimeout(() => {
+      setTheme(next);
+      btn.style.transform = '';
+    }, 150);
+  });
+
+  // Sync with OS preference changes (when no manual override)
+  window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', e => {
+    if (!localStorage.getItem('theme')) {
+      setTheme(e.matches ? 'light' : 'dark');
+    }
+  });
+})();
+
 /* ---------- Header scroll state ---------- */
 (function initHeader() {
   const header = document.getElementById('site-header');
